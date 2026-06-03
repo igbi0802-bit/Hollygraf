@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "hollygraf",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -24,7 +24,12 @@
       },
       "package": "com.hollygraf.app"
     },
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset",
+      "expo-localization"
+    ],
     "experiments": {
       "typedRoutes": true
     }
