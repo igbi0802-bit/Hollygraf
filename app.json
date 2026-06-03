@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Hollygraf",
+    "slug": "hollygraf",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "hollygraf",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#e04141"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hollygraf.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#e04141"
+      },
+      "package": "com.hollygraf.app"
+    },
+    "plugins": ["expo-router", "expo-font"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
