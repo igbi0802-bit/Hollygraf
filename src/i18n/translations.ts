@@ -22,6 +22,10 @@ export const translations = {
       empty: 'Порожньо',
       save: 'Зберегти',
       back: 'Назад',
+      search: 'Пошук',
+      searchPlaceholder: 'Назва товару…',
+      pullRefresh: 'Потягніть, щоб оновити з сайту',
+      updating: 'Оновлюємо фото…',
     },
     home: {
       title: 'Святкова поліграфія',
@@ -36,6 +40,7 @@ export const translations = {
       title: 'Каталог',
       subtitle: 'Оберіть категорію продукції Hollygraf',
       productsCount: 'товарів',
+      searchEmpty: 'Нічого не знайдено',
     },
     product: {
       description: 'Опис',
@@ -109,6 +114,10 @@ export const translations = {
       empty: 'Empty',
       save: 'Save',
       back: 'Back',
+      search: 'Search',
+      searchPlaceholder: 'Product name…',
+      pullRefresh: 'Pull to refresh from the website',
+      updating: 'Loading photos…',
     },
     home: {
       title: 'Celebration print products',
@@ -122,6 +131,7 @@ export const translations = {
       title: 'Catalog',
       subtitle: 'Choose a Hollygraf product category',
       productsCount: 'products',
+      searchEmpty: 'No matches',
     },
     product: {
       description: 'Description',

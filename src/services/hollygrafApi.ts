@@ -1,5 +1,5 @@
 import type { Category, ProductDetail, ProductListItem } from '@/types/catalog';
-import { getCached, setCached } from './cache';
+import { clearCache, getCached, setCached } from './cache';
 import {
   extractAppData,
   normalizeImageUrl,
@@ -115,29 +115,61 @@ function mapProductDetail(raw: WebliumProduct): ProductDetail {
   };
 }
 
-export async function fetchCategoryList(): Promise<Category[]> {
-  const cacheKey = 'categories:list';
+/** Fast: names from site menu only (no extra requests). */
+export async function fetchCategoryNavList(): Promise<Category[]> {
+  const cacheKey = 'categories:nav';
   const cached = getCached<Category[]>(cacheKey);
   if (cached) return cached;
 
   const html = await fetchHtml('/');
   const navItems = parseNavCategories(html).filter((item) => item.slug !== PROMO_CATEGORY_SLUG);
+  const categories = navItems.map((item) => ({
+    id: item.slug,
+    slug: item.slug,
+    name: item.name,
+    path: `/shop/cat/${item.slug}`,
+  }));
 
-  const categories = await Promise.all(
-    navItems.map(async (item) => {
-      try {
-        const detail = await fetchCategory(item.slug);
-        return detail.category;
-      } catch {
-        return {
-          id: item.slug,
-          slug: item.slug,
-          name: item.name,
-          path: `/shop/cat/${item.slug}`,
-        } satisfies Category;
-      }
-    }),
+  setCached(cacheKey, categories);
+  return categories;
+}
+
+/** Load preview image + description for one category (reuses product cache when present). */
+export async function enrichCategory(category: Category): Promise<Category> {
+  const cached = getCached<{ category: Category; products: ProductListItem[] }>(
+    `category:${category.slug}`,
   );
+  if (cached) return cached.category;
+
+  try {
+    const detail = await fetchCategory(category.slug);
+    return detail.category;
+  } catch {
+    return category;
+  }
+}
+
+export async function enrichCategoryList(categories: Category[]): Promise<Category[]> {
+  return Promise.all(categories.map((item) => enrichCategory(item)));
+}
+
+export function invalidateSiteCache(): void {
+  clearCache();
+}
+
+export async function fetchCategoryList(refresh = false): Promise<Category[]> {
+  if (refresh) {
+    invalidateSiteCache();
+  }
+
+  const cacheKey = 'categories:list';
+  if (!refresh) {
+    const cached = getCached<Category[]>(cacheKey);
+    if (cached) return cached;
+  }
+
+  const nav = await fetchCategoryNavList();
+  const categories = await enrichCategoryList(nav);
 
   setCached(cacheKey, categories);
   return categories;

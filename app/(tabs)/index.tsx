@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppHeader } from '@/components/AppHeader';
@@ -7,20 +7,26 @@ import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { PromoBundleCard } from '@/components/PromoBundleCard';
 import { colors, fontSizes, spacing, typography } from '@/constants/theme';
+import { useCategories } from '@/hooks/useCategories';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useI18n } from '@/i18n';
-import { fetchCategoryList, fetchPromoProducts } from '@/services/hollygrafApi';
+import { fetchPromoProducts, invalidateSiteCache } from '@/services/hollygrafApi';
 import { useCartStore } from '@/store/cartStore';
 
 export default function HomeScreen() {
   const { t } = useI18n();
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
-
-  const categoriesState = useAsyncData(() => fetchCategoryList(), []);
+  const { categories, loading, enriching, error, refresh, reload } = useCategories();
   const promosState = useAsyncData(() => fetchPromoProducts(), []);
 
-  if (categoriesState.loading && !categoriesState.data) {
+  const onRefresh = () => {
+    invalidateSiteCache();
+    refresh();
+    promosState.reload();
+  };
+
+  if (loading && categories.length === 0) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <AppHeader />
@@ -29,24 +35,29 @@ export default function HomeScreen() {
     );
   }
 
-  if (categoriesState.error && !categoriesState.data) {
+  if (error && categories.length === 0) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <AppHeader />
-        <ErrorState onRetry={categoriesState.reload} />
+        <ErrorState onRetry={reload} />
       </SafeAreaView>
     );
   }
 
-  const categories = categoriesState.data ?? [];
   const promos = promosState.data ?? [];
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <AppHeader />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={enriching || promosState.loading} onRefresh={onRefresh} />
+        }
+      >
         <Text style={styles.heroTitle}>{t.home.title}</Text>
         <Text style={styles.heroSubtitle}>{t.home.subtitle}</Text>
+        {enriching ? <Text style={styles.hint}>{t.common.updating}</Text> : null}
 
         <Text style={styles.sectionTitle}>{t.home.catalogSection}</Text>
         <View style={styles.grid}>
@@ -103,6 +114,12 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textMuted,
     lineHeight: fontSizes.body * 1.6,
+  },
+  hint: {
+    fontFamily: typography.body,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+    fontStyle: 'italic',
   },
   sectionTitle: {
     fontFamily: typography.heading,

@@ -2,10 +2,12 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import * as Localization from 'expo-localization';
 import { translations, type Locale } from './translations';
 
+type Messages = (typeof translations)[Locale];
+
 type I18nContextValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (typeof translations)['uk'];
+  t: Messages;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -22,7 +24,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     () => ({
       locale,
       setLocale,
-      t: translations[locale],
+      t: translations[locale] as Messages,
     }),
     [locale],
   );

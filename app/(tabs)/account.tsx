@@ -1,11 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppHeader } from '@/components/AppHeader';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors, fontSizes, spacing, typography } from '@/constants/theme';
 import { useI18n } from '@/i18n';
-import { formatPrice } from '@/services/hollygrafApi';
+import { BASE_URL, formatPrice } from '@/services/hollygrafApi';
 import { useAuthStore } from '@/store/authStore';
 import { useOrderStore } from '@/store/orderStore';
 
@@ -57,6 +57,11 @@ export default function AccountScreen() {
               title={t.account.register}
               variant="outline"
               onPress={() => router.push('/dealer/register')}
+            />
+            <PrimaryButton
+              title={t.contacts.dealerPage}
+              variant="outline"
+              onPress={() => Linking.openURL(`${BASE_URL}/diler`)}
             />
           </View>
         )}

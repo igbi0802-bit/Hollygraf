@@ -1,16 +1,18 @@
-import { Image } from 'expo-image';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, type ImageStyle } from 'expo-image';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '@/constants/theme';
 
 type Props = {
   uri?: string;
-  style?: ViewStyle;
+  style?: StyleProp<ImageStyle>;
   aspectRatio?: number;
 };
 
 export function RemoteImage({ uri, style, aspectRatio = 1 }: Props) {
   if (!uri) {
-    return <View style={[styles.placeholder, { aspectRatio }, style]} />;
+    return (
+      <View style={[styles.placeholder, { aspectRatio }, style as StyleProp<ViewStyle>]} />
+    );
   }
 
   return (

@@ -1,8 +1,16 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { ProductCard } from '@/components/ProductCard';
@@ -10,16 +18,32 @@ import { RemoteImage } from '@/components/RemoteImage';
 import { colors, fontSizes, spacing, typography } from '@/constants/theme';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useI18n } from '@/i18n';
+import { clearCache } from '@/services/cache';
 import { fetchCategory } from '@/services/hollygrafApi';
 
 export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const { t } = useI18n();
+  const [query, setQuery] = useState('');
+  const categorySlug = String(slug);
+
   const { data, loading, error, reload } = useAsyncData(
-    () => fetchCategory(String(slug)),
-    [slug],
+    () => fetchCategory(categorySlug),
+    [categorySlug],
   );
+
+  const refresh = () => {
+    clearCache(`category:${categorySlug}`);
+    reload();
+  };
+
+  const filtered = useMemo(() => {
+    if (!data) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return data.products;
+    return data.products.filter((p) => p.name.toLowerCase().includes(q));
+  }, [data, query]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -37,21 +61,39 @@ export default function CategoryScreen() {
       ) : error && !data ? (
         <ErrorState onRetry={reload} />
       ) : data ? (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}
+        >
           {data.category.imageUrl ? (
             <RemoteImage uri={data.category.imageUrl} aspectRatio={16 / 9} style={styles.hero} />
           ) : null}
           {data.category.description ? (
             <Text style={styles.description}>{data.category.description}</Text>
           ) : null}
+
+          <TextInput
+            accessibilityLabel={t.common.search}
+            placeholder={t.common.searchPlaceholder}
+            placeholderTextColor={colors.textLight}
+            value={query}
+            onChangeText={setQuery}
+            style={styles.search}
+          />
+
           <Text style={styles.count}>
-            {data.products.length} {t.catalog.productsCount}
+            {filtered.length} {t.catalog.productsCount}
           </Text>
-          <View style={styles.grid}>
-            {data.products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </View>
+
+          {filtered.length === 0 ? (
+            <Text style={styles.empty}>{t.catalog.searchEmpty}</Text>
+          ) : (
+            <View style={styles.grid}>
+              {filtered.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </View>
+          )}
         </ScrollView>
       ) : null}
     </SafeAreaView>
@@ -96,10 +138,27 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     lineHeight: fontSizes.body * 1.6,
   },
+  search: {
+    borderWidth: 1,
+    borderColor: colors.lightAccent,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    fontFamily: typography.body,
+    fontSize: fontSizes.body,
+    color: colors.dark,
+  },
   count: {
     fontFamily: typography.bodyMedium,
     fontSize: fontSizes.body,
     color: colors.dark,
+  },
+  empty: {
+    fontFamily: typography.body,
+    fontSize: fontSizes.body,
+    color: colors.textMuted,
+    textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
   grid: {
     flexDirection: 'row',

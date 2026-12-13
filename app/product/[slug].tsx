@@ -7,7 +7,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { QuantityStepper } from '@/components/QuantityStepper';
-import { RemoteImage } from '@/components/RemoteImage';
+import { ProductImageGallery } from '@/components/ProductImageGallery';
 import { colors, fontSizes, spacing, typography } from '@/constants/theme';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useI18n } from '@/i18n';
@@ -61,7 +61,7 @@ export default function ProductScreen() {
         <ErrorState onRetry={reload} />
       ) : data ? (
         <ScrollView contentContainerStyle={styles.content}>
-          <RemoteImage uri={data.images[0] ?? data.imageUrl} aspectRatio={1} style={styles.image} />
+          <ProductImageGallery images={data.images.length ? data.images : data.imageUrl ? [data.imageUrl] : []} />
           <Text style={styles.name}>{data.name}</Text>
           <Text style={styles.price}>{data.price.formatted}</Text>
           {data.price.oldFormatted ? (

@@ -17,12 +17,14 @@ Expo SDK 52 · Expo Router · TypeScript · Zustand · expo-image · expo-locali
 
 ## Запуск
 
+**Якщо ви не програміст** — читайте файл **`ЯК_ВІДКРИТИ_ДОДАТОК.md`** або двічі клацніть **`ЗАПУСК.bat`** у папці проєкту.
+
 ```bash
 npm install
-npx expo start
+npm run start:tunnel
 ```
 
-`a` — Android · `i` — iOS · Expo Go на телефоні
+Відскануйте QR-код у **Expo Go** на телефоні.
 
 ## Архітектура
 

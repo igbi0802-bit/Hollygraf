@@ -1,36 +1,51 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/AppHeader';
 import { CategoryCard } from '@/components/CategoryCard';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { colors, fontSizes, spacing, typography } from '@/constants/theme';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useCategories } from '@/hooks/useCategories';
 import { useI18n } from '@/i18n';
-import { fetchCategoryList } from '@/services/hollygrafApi';
 
 export default function CatalogScreen() {
   const { t } = useI18n();
-  const { data, loading, error, reload } = useAsyncData(() => fetchCategoryList(), []);
+  const { categories, loading, enriching, error, refresh, reload } = useCategories();
+
+  if (loading && categories.length === 0) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <AppHeader showPhone={false} />
+        <LoadingState />
+      </SafeAreaView>
+    );
+  }
+
+  if (error && categories.length === 0) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <AppHeader showPhone={false} />
+        <ErrorState onRetry={reload} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <AppHeader showPhone={false} />
-      {loading && !data ? (
-        <LoadingState />
-      ) : error && !data ? (
-        <ErrorState onRetry={reload} />
-      ) : (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>{t.catalog.title}</Text>
-          <Text style={styles.subtitle}>{t.catalog.subtitle}</Text>
-          <View style={styles.grid}>
-            {(data ?? []).map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </View>
-        </ScrollView>
-      )}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={enriching} onRefresh={refresh} />}
+      >
+        <Text style={styles.title}>{t.catalog.title}</Text>
+        <Text style={styles.subtitle}>{t.catalog.subtitle}</Text>
+        {enriching ? <Text style={styles.hint}>{t.common.updating}</Text> : null}
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} />
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -55,6 +70,12 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     color: colors.textMuted,
     lineHeight: fontSizes.body * 1.6,
+  },
+  hint: {
+    fontFamily: typography.body,
+    fontSize: fontSizes.caption,
+    color: colors.textMuted,
+    fontStyle: 'italic',
   },
   grid: {
     flexDirection: 'row',
